@@ -35,7 +35,8 @@ export async function bundleVendorDependencies() {
     }
 
     const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
-    const deps = Object.keys(pkg.dependencies || {});
+    const NODE_ONLY_DEPS = new Set(['fs-extra', 'esbuild']);
+    const deps = Object.keys(pkg.dependencies || {}).filter((d) => !NODE_ONLY_DEPS.has(d));
 
     // Ensure output directories exist
     if (!fs.existsSync(DIST_DIR)) {
@@ -77,7 +78,8 @@ export async function bundleVendorDependencies() {
                 minify: process.env.NODE_ENV === 'production',
                 sourcemap: true,
                 outfile: outFile,
-                absWorkingDir: ROOT_DIR
+                absWorkingDir: ROOT_DIR,
+                logLevel: 'silent'
             });
 
             importMap.imports[dep] = webPath;

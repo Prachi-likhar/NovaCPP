@@ -1,6 +1,7 @@
 #include "DocsComponents.hpp"
 #include "../docs/DocsData.hpp"
 #include <algorithm>
+#include <cctype>
 
 namespace docs {
 

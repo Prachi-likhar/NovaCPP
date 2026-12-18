@@ -41,7 +41,7 @@ endif()
 if(WIN32)
     target_link_libraries(NovaCPP PRIVATE sqlite3_static ws2_32 winhttp)
     if(MINGW)
-        target_link_options(NovaCPP PRIVATE -Wl,--allow-multiple-definition)
+        target_link_options(NovaCPP PRIVATE -Wl,--allow-multiple-definition -static)
     endif()
 else()
     # On Linux, find OpenSSL and link it for the cpp-httplib fallback

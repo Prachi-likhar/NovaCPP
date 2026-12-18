@@ -1,0 +1,8 @@
+build/
+node_modules/
+data/
+.git/
+.nova/
+*.db
+*.db-wal
+*.db-shm

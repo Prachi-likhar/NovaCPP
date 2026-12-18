@@ -28,8 +28,9 @@ COPY . .
 RUN node scripts/bundle-vendor.js
 
 # 4. Build the NovaCPP executable in Release mode
-RUN cmake -B build -DCMAKE_BUILD_TYPE=Release
-RUN cmake --build build --config Release
+RUN rm -rf build && \
+    cmake -B build -DCMAKE_BUILD_TYPE=Release && \
+    cmake --build build --config Release --parallel
 
 
 # ==========================================
@@ -59,10 +60,11 @@ COPY --from=builder /app/build/NovaCPP ./NovaCPP
 COPY --from=builder /app/render ./render
 COPY --from=builder /app/src/assets ./src/assets
 
-# Pre-create data directory with correct ownership for SQLite WAL volume persistence
+# Pre-create data directory with correct ownership for SQLite WAL persistence
+# (Attach a Railway Volume to /home/nova/app/data in Railway dashboard if persistence is needed)
 RUN mkdir -p /home/nova/app/data && chown -R nova:nova /home/nova/app
-VOLUME ["/home/nova/app/data"]
 
+ENV PORT=8080
 USER nova:nova
 EXPOSE 8080
 
@@ -71,7 +73,7 @@ STOPSIGNAL SIGTERM
 
 # Native healthcheck using built-in /healthz probe
 HEALTHCHECK --interval=15s --timeout=3s --start-period=3s --retries=3 \
-  CMD test $(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/healthz) -eq 200 || exit 1
+  CMD curl -fsS http://127.0.0.1:${PORT:-8080}/healthz || exit 1
 
 # Launch the hardened C++ server
 CMD ["./NovaCPP"]
